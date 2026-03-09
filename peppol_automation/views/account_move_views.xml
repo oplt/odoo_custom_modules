@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_be_einvoice" model="ir.ui.view">
+        <field name="name">account.move.form.be.einvoice</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_post'][last()]" position="after">
+                <button name="action_submit_for_approval"
+                        type="object"
+                        string="Submit for Approval"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_user"
+                        invisible="not be_einvoice_is_applicable or state != 'draft' or be_einvoice_state in ('waiting_approval', 'partially_approved', 'approved', 'posted')"/>
+                <button name="action_be_approve_level_1"
+                        type="object"
+                        string="Approve Level 1"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_approver_level_1,peppol_automation.group_be_einvoice_manager"
+                        invisible="not be_einvoice_is_applicable or state != 'draft' or be_einvoice_approval_level_required &lt; 1 or be_einvoice_state not in ('waiting_approval', 'partially_approved') or be_einvoice_approved_level_1_by"/>
+                <button name="action_be_approve_level_2"
+                        type="object"
+                        string="Approve Level 2"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_approver_level_2,peppol_automation.group_be_einvoice_manager"
+                        invisible="not be_einvoice_is_applicable or state != 'draft' or be_einvoice_approval_level_required &lt; 2 or be_einvoice_state != 'partially_approved' or be_einvoice_approved_level_2_by"/>
+                <button name="action_be_reject"
+                        type="object"
+                        string="Reject"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_approver_level_1,peppol_automation.group_be_einvoice_manager"
+                        invisible="not be_einvoice_is_applicable or state != 'draft' or be_einvoice_state == 'rejected'"/>
+                <button name="action_be_override_and_post"
+                        type="object"
+                        string="Manager Override &amp; Post"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_manager"
+                        invisible="not be_einvoice_is_applicable or state != 'draft'"/>
+                <button name="action_open_related_attachment"
+                        type="object"
+                        string="Open Attachment"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_user"
+                        invisible="not be_einvoice_received_attachment_id"/>
+                <button name="action_open_related_document"
+                        type="object"
+                        string="Open Document"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_user"
+                        invisible="not be_einvoice_documents_installed or not be_einvoice_document_id"/>
+                <button name="action_be_recompute_match"
+                        type="object"
+                        string="Recompute Match"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_user"
+                        invisible="not be_einvoice_is_applicable or state != 'draft'"/>
+                <button name="action_be_resolve_exception"
+                        type="object"
+                        string="Resolve Exception"
+                        class="btn-secondary"
+                        groups="peppol_automation.group_be_einvoice_user"
+                        invisible="not be_einvoice_is_applicable or not be_einvoice_exception_count or state != 'draft'"/>
+            </xpath>
+
+            <xpath expr="//header/field[@name='state'][last()]" position="after">
+                <field name="be_einvoice_state"
+                       widget="statusbar"
+                       statusbar_visible="draft_intake,waiting_approval,partially_approved,approved,rejected,posted"
+                       invisible="not be_einvoice_is_applicable"/>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <field name="be_einvoice_is_applicable" invisible="1"/>
+                <field name="be_einvoice_documents_installed" invisible="1"/>
+                <field name="be_einvoice_exception_count" invisible="1"/>
+                <field name="be_einvoice_approval_level_required" invisible="1"/>
+                <field name="be_einvoice_approved_level_1_by" invisible="1"/>
+                <field name="be_einvoice_approved_level_2_by" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_be_exceptions"
+                        class="oe_stat_button"
+                        type="object"
+                        icon="fa-exclamation-triangle"
+                        groups="peppol_automation.group_be_einvoice_user"
+                        invisible="not be_einvoice_exception_count">
+                    <field name="be_einvoice_exception_count" string="Exceptions" widget="statinfo"/>
+                </button>
+                <button name="action_open_related_attachment"
+                        class="oe_stat_button"
+                        type="object"
+                        icon="fa-paperclip"
+                        groups="peppol_automation.group_be_einvoice_user"
+                        invisible="not be_einvoice_received_attachment_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Original File</span>
+                    </div>
+                </button>
+                <button name="action_open_related_document"
+                        class="oe_stat_button"
+                        type="object"
+                        icon="fa-folder-open"
+                        groups="peppol_automation.group_be_einvoice_user"
+                        invisible="not be_einvoice_documents_installed or not be_einvoice_document_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Documents</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <xpath expr="//page[@id='other_tab']" position="after">
+                <page string="BE E-Invoicing" name="be_einvoicing" groups="peppol_automation.group_be_einvoice_user" invisible="not be_einvoice_is_applicable">
+                    <group>
+                        <group string="Intake Info">
+                            <field name="be_einvoice_exception_reason" readonly="1" widget="badge"/>
+                            <field name="be_einvoice_received_attachment_id" readonly="1"/>
+                            <field name="be_einvoice_document_id" readonly="1" invisible="not be_einvoice_documents_installed"/>
+                            <field name="be_einvoice_duplicate_hash" readonly="1"/>
+                            <field name="be_einvoice_duplicate_candidate_id" readonly="1"/>
+                            <field name="be_einvoice_duplicate_false_positive"/>
+                            <field name="be_einvoice_vendor_match_score" readonly="1"/>
+                            <field name="be_einvoice_vendor_match_reason" readonly="1"/>
+                        </group>
+                        <group string="Belgian Reconciliation">
+                            <field name="be_einvoice_structured_reference"/>
+                            <field name="be_einvoice_company_number"/>
+                            <field name="be_einvoice_peppol_identifier" readonly="1"/>
+                            <field name="be_einvoice_supplier_iban" readonly="1"/>
+                            <field name="payment_reference"/>
+                            <field name="partner_bank_id" readonly="state == 'posted'"/>
+                            <field name="be_einvoice_operation_note" placeholder="Operational notes for approvals, rejection, or exception handling."/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Approval Info">
+                            <field name="be_einvoice_requires_approval" readonly="1"/>
+                            <field name="be_einvoice_approval_level_required" readonly="1"/>
+                            <field name="be_einvoice_approved_level_1_by" readonly="1"/>
+                            <field name="be_einvoice_approved_level_1_at" readonly="1"/>
+                            <field name="be_einvoice_approved_level_2_by" readonly="1"/>
+                            <field name="be_einvoice_approved_level_2_at" readonly="1"/>
+                        </group>
+                        <group string="Override / Rejection">
+                            <field name="be_einvoice_rejected_by" readonly="1"/>
+                            <field name="be_einvoice_rejected_at" readonly="1"/>
+                            <field name="be_einvoice_override_by" readonly="1"/>
+                            <field name="be_einvoice_override_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Exceptions">
+                        <field name="be_einvoice_exception_ids" readonly="1" nolabel="1">
+                            <list>
+                                <field name="create_date" string="Created On"/>
+                                <field name="reason"/>
+                                <field name="state"/>
+                                <field name="note"/>
+                                <field name="resolved_by"/>
+                                <field name="resolved_at"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_in_invoice_bill_tree_be_einvoice" model="ir.ui.view">
+        <field name="name">account.move.in.invoice.tree.be.einvoice</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_in_invoice_bill_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="before">
+                <field name="be_einvoice_state" optional="show"/>
+                <field name="be_einvoice_exception_reason" optional="show"/>
+                <field name="be_einvoice_vendor_match_score" optional="hide"/>
+                <field name="be_einvoice_received_attachment_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_bill_filter_be_einvoice" model="ir.ui.view">
+        <field name="name">account.bill.search.be.einvoice</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_bill_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='draft']" position="after">
+                <separator/>
+                <filter name="be_waiting_approval"
+                        string="Waiting Approval"
+                        domain="[('be_einvoice_state', '=', 'waiting_approval')]"/>
+                <filter name="be_partially_approved"
+                        string="Partially Approved"
+                        domain="[('be_einvoice_state', '=', 'partially_approved')]"/>
+                <filter name="be_approved"
+                        string="Approved"
+                        domain="[('be_einvoice_state', '=', 'approved')]"/>
+                <filter name="be_rejected"
+                        string="Rejected"
+                        domain="[('be_einvoice_state', '=', 'rejected')]"/>
+                <filter name="be_duplicate_suspected"
+                        string="Duplicate Suspected"
+                        domain="[('be_einvoice_duplicate_candidate_id', '!=', False)]"/>
+                <filter name="be_unknown_vendor"
+                        string="Unknown Vendor"
+                        domain="[('be_einvoice_exception_reason', 'in', ['unknown_vendor', 'ambiguous_vendor'])]"/>
+                <filter name="be_has_attachment"
+                        string="Has Attachment"
+                        domain="[('be_einvoice_received_attachment_id', '!=', False)]"/>
+                <filter name="be_has_document"
+                        string="Has Linked Document"
+                        domain="[('be_einvoice_document_id', '!=', False)]"/>
+            </xpath>
+            <xpath expr="//group/filter[@name='status']" position="after">
+                <filter string="BE State" name="group_by_be_state" context="{'group_by': 'be_einvoice_state'}"/>
+                <filter string="BE Exception" name="group_by_be_exception" context="{'group_by': 'be_einvoice_exception_reason'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

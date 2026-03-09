@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_be_einvoice_exception_user,be.einvoice.exception user,model_be_einvoice_exception,peppol_automation.group_be_einvoice_user,1,1,1,0
+access_be_einvoice_exception_manager,be.einvoice.exception manager,model_be_einvoice_exception,peppol_automation.group_be_einvoice_manager,1,1,1,1

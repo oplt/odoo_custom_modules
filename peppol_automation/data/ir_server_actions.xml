@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="server_action_be_submit_for_approval" model="ir.actions.server">
+        <field name="name">BE: Submit for Approval</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_submit_for_approval()</field>
+        <field name="group_ids" eval="[(4, ref('peppol_automation.group_be_einvoice_user'))]"/>
+    </record>
+
+    <record id="server_action_be_recompute_duplicate_hash" model="ir.actions.server">
+        <field name="name">BE: Recompute Duplicate Hash</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_recompute_duplicate_hash()</field>
+        <field name="group_ids" eval="[(4, ref('peppol_automation.group_be_einvoice_user'))]"/>
+    </record>
+
+    <record id="server_action_be_mark_duplicate_false_positive" model="ir.actions.server">
+        <field name="name">BE: Mark Duplicate False Positive</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_mark_duplicate_false_positive()</field>
+        <field name="group_ids" eval="[(4, ref('peppol_automation.group_be_einvoice_user'))]"/>
+    </record>
+
+    <record id="server_action_be_retry_document_link" model="ir.actions.server">
+        <field name="name">BE: Retry Document Link</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_retry_document_link()</field>
+        <field name="group_ids" eval="[(4, ref('peppol_automation.group_be_einvoice_user'))]"/>
+    </record>
+
+    <record id="server_action_be_force_ready" model="ir.actions.server">
+        <field name="name">BE: Force Ready for Approval</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_force_ready_for_approval()</field>
+        <field name="group_ids" eval="[(4, ref('peppol_automation.group_be_einvoice_manager'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_be_einvoice_exception_search" model="ir.ui.view">
+        <field name="name">be.einvoice.exception.search</field>
+        <field name="model">be.einvoice.exception</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="reason"/>
+                <field name="peppol_message_uuid"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="resolved" string="Resolved" domain="[('state', '=', 'resolved')]"/>
+                <filter name="ignored" string="Ignored" domain="[('state', '=', 'ignored')]"/>
+                <separator/>
+                <filter name="unknown_vendor" string="Unknown Vendor" domain="[('reason', 'in', ['unknown_vendor', 'ambiguous_vendor'])]"/>
+                <filter name="duplicate_candidate" string="Duplicate Candidate" domain="[('reason', '=', 'duplicate_candidate')]"/>
+                <filter name="journal_missing" string="Journal Missing" domain="[('reason', '=', 'journal_missing')]"/>
+                <filter name="workspace_missing" string="Workspace Missing" domain="[('reason', '=', 'workspace_missing')]"/>
+                <filter name="tax_missing" string="Missing Taxes / Fiscal Position" domain="[('reason', '=', 'missing_taxes_fiscal_position')]"/>
+                <filter name="parse_failure" string="Attachment Parse Failure" domain="[('reason', '=', 'attachment_parse_failure')]"/>
+                <filter name="approval_blocked" string="Approval Blocked" domain="[('reason', '=', 'approval_blocked')]"/>
+                <group>
+                    <filter string="Reason" name="group_reason" context="{'group_by': 'reason'}"/>
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+                    <filter string="Vendor" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_be_einvoice_exception_tree" model="ir.ui.view">
+        <field name="name">be.einvoice.exception.tree</field>
+        <field name="model">be.einvoice.exception</field>
+        <field name="arch" type="xml">
+            <list default_order="create_date desc">
+                <field name="create_date" string="Created"/>
+                <field name="reason"/>
+                <field name="state"/>
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="amount_total"/>
+                <field name="attachment_id" optional="show"/>
+                <field name="peppol_message_uuid" optional="hide"/>
+                <field name="note" optional="show"/>
+                <field name="resolved_by" optional="show"/>
+                <field name="resolved_at" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_be_einvoice_exception_kanban" model="ir.ui.view">
+        <field name="name">be.einvoice.exception.kanban</field>
+        <field name="model">be.einvoice.exception</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="reason"/>
+                <field name="state"/>
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="amount_total"/>
+                <field name="currency_id"/>
+                <field name="note"/>
+                <templates>
+                    <t t-name="card">
+                        <main class="o_kanban_record_body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <strong><field name="name"/></strong>
+                                <field name="state" widget="badge"/>
+                            </div>
+                            <div class="text-muted mb-1"><field name="reason"/></div>
+                            <div t-if="record.move_id.raw_value"><field name="move_id"/></div>
+                            <div t-if="record.partner_id.raw_value"><field name="partner_id"/></div>
+                            <div t-if="record.amount_total.raw_value"><field name="amount_total"/> <field name="currency_id"/></div>
+                            <div class="mt-2 text-muted" t-if="record.note.raw_value">
+                                <field name="note"/>
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_be_einvoice_exception_form" model="ir.ui.view">
+        <field name="name">be.einvoice.exception.form</field>
+        <field name="model">be.einvoice.exception</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_move" type="object" string="Open Bill" class="btn-secondary" invisible="not move_id"/>
+                    <button name="action_assign_vendor" type="object" string="Assign Vendor" class="btn-secondary" invisible="not move_id" groups="peppol_automation.group_be_einvoice_user"/>
+                    <button name="action_mark_duplicate_false_positive" type="object" string="False Positive" class="btn-secondary" invisible="reason != 'duplicate_candidate' or not move_id" groups="peppol_automation.group_be_einvoice_user"/>
+                    <button name="action_force_ready_for_approval" type="object" string="Force Ready" class="btn-secondary" invisible="not move_id" groups="peppol_automation.group_be_einvoice_manager"/>
+                    <button name="action_recompute_duplicate_hash" type="object" string="Recompute Duplicate Hash" class="btn-secondary" invisible="not move_id" groups="peppol_automation.group_be_einvoice_user"/>
+                    <button name="action_retry_document_link" type="object" string="Retry Document Link" class="btn-secondary" invisible="not move_id" groups="peppol_automation.group_be_einvoice_user"/>
+                    <button name="action_open_related_attachment" type="object" string="Open Attachment" class="btn-secondary" invisible="not attachment_id"/>
+                    <button name="action_open_related_document" type="object" string="Open Document" class="btn-secondary" invisible="not documents_installed or not document_id"/>
+                    <button name="action_mark_resolved" type="object" string="Resolve" class="oe_highlight" invisible="state != 'open'" groups="peppol_automation.group_be_einvoice_user"/>
+                    <button name="action_ignore" type="object" string="Ignore" class="btn-secondary" invisible="state != 'open'" groups="peppol_automation.group_be_einvoice_user"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,resolved,ignored"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="reason" readonly="1"/>
+                            <field name="source" readonly="1"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="move_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="amount_total" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="attachment_id" readonly="1"/>
+                            <field name="document_id" readonly="1" invisible="not documents_installed"/>
+                            <field name="peppol_message_uuid" readonly="1"/>
+                            <field name="be_einvoice_state" readonly="1"/>
+                            <field name="resolved_by" readonly="1"/>
+                            <field name="resolved_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" readonly="1"/>
+                        <field name="resolution_note"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

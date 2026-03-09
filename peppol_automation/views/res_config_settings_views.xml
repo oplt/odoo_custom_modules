@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_be_einvoice" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.be.einvoice</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="Belgian E-Invoicing" name="be_einvoice_settings" invisible="company_country_code != 'BE'">
+                    <setting string="Default Purchase Journal" company_dependent="1"
+                             help="Journal used by Belgian Peppol and attachment intake automation when creating vendor bills.">
+                        <field name="be_einvoice_default_purchase_journal_id"/>
+                    </setting>
+                    <setting string="Approval Thresholds" company_dependent="1"
+                             help="Bills below threshold 1 are auto-approved. Bills between threshold 1 and threshold 2 require level 1 approval. Bills at or above threshold 2 require double approval.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="be_einvoice_threshold_1" class="col-lg-4 o_light_label"/>
+                                <field name="be_einvoice_threshold_1" class="col-lg-8"/>
+                            </div>
+                            <div class="row mt16">
+                                <label for="be_einvoice_threshold_2" class="col-lg-4 o_light_label"/>
+                                <field name="be_einvoice_threshold_2" class="col-lg-8"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Vendor Matching" company_dependent="1"
+                             help="Controls how Belgian vendor auto-matching behaves during intake.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="be_einvoice_vendor_auto_match_mode" class="col-lg-4 o_light_label"/>
+                                <field name="be_einvoice_vendor_auto_match_mode" class="col-lg-8" widget="radio"/>
+                            </div>
+                            <div class="row mt16">
+                                <label for="be_einvoice_require_vat" class="col-lg-4 o_light_label"/>
+                                <field name="be_einvoice_require_vat" class="col-lg-8"/>
+                            </div>
+                            <div class="row mt16">
+                                <label for="be_einvoice_strict_duplicate_check" class="col-lg-4 o_light_label"/>
+                                <field name="be_einvoice_strict_duplicate_check" class="col-lg-8"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Documents Integration" company_dependent="1"
+                             help="Automatically create a linked Documents record for incoming Belgian vendor bills when the Documents app is available.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="be_einvoice_auto_create_document" class="col-lg-4 o_light_label"/>
+                                <field name="be_einvoice_auto_create_document" class="col-lg-8"/>
+                            </div>
+                            <div class="row mt16" invisible="not be_einvoice_documents_installed">
+                                <label for="be_einvoice_documents_folder_id" class="col-lg-4 o_light_label"/>
+                                <field name="be_einvoice_documents_folder_id" class="col-lg-8"/>
+                            </div>
+                            <div class="text-muted mt16" invisible="be_einvoice_documents_installed">
+                                The Documents app is not installed in this database. Attachment audit trail remains active, but folder-based document creation is disabled.
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
